@@ -10,9 +10,10 @@ import { WalletModal } from './components/WalletModal';
 import { AICopilot } from './components/AICopilot';
 import { CenterMenuModal } from './components/CenterMenuModal';
 import { ActionModals } from './components/ActionModals';
+import VerifyModal from './components/VerifyModal';
 
 const PromptSwapShell: React.FC = () => {
-  const { mainTab } = useApp();
+  const { mainTab, verifyOpen, setVerifyOpen, verifyAddress } = useApp();
 
   return (
     <div className="min-h-screen bg-[#1c1c28] text-[#f4eeff] relative overflow-x-hidden">
@@ -33,6 +34,11 @@ const PromptSwapShell: React.FC = () => {
       <AICopilot />
       <CenterMenuModal />
       <ActionModals />
+      <VerifyModal
+        open={verifyOpen}
+        onClose={() => setVerifyOpen(false)}
+        address={verifyAddress ?? undefined}
+      />
     </div>
   );
 };

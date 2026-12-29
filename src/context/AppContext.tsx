@@ -81,6 +81,10 @@ interface AppContextValue {
 
   // Modals
   walletModalOpen: boolean;
+  verifyOpen: boolean;
+  setVerifyOpen: (open: boolean) => void;
+  verifyAddress: string | null;
+  setVerifyAddress: (address: string | null) => void;
   setWalletModalOpen: (v: boolean) => void;
   searchModalOpen: boolean;
   setSearchModalOpen: (v: boolean) => void;
@@ -163,6 +167,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // Modals
   const [walletModalOpen, setWalletModalOpen] = useState(false);
+  const [verifyOpen, setVerifyOpen] = useState(false);
+  const [verifyAddress, setVerifyAddress] = useState<string | null>(null);
   const [searchModalOpen, setSearchModalOpen] = useState(false);
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
   const [aiDrawerOpen, setAiDrawerOpen] = useState(false);
@@ -341,6 +347,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         txHistory,
         addTxRecord,
         walletModalOpen,
+        verifyOpen,
+        setVerifyOpen,
+        verifyAddress,
+        setVerifyAddress,
         setWalletModalOpen,
         searchModalOpen,
         setSearchModalOpen,
