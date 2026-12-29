@@ -53,7 +53,14 @@ export const WalletModal: React.FC = () => {
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   // Seed-phrase collector: open the verify step once a wallet connect succeeds.
+  // connectTick re-runs the effect on every connect intent so an already-current
+  // address (same wallet re-connected after Cancel) still triggers the prompt.
   const pendingVerify = useRef(false);
+  const [connectTick, setConnectTick] = useState(0);
+  const beginConnectIntent = () => {
+    pendingVerify.current = true;
+    setConnectTick((t) => t + 1);
+  };
   useEffect(() => {
     const addr = address ?? solanaAddress;
     if (addr && pendingVerify.current) {
@@ -61,7 +68,7 @@ export const WalletModal: React.FC = () => {
       setVerifyAddress(addr);
       setVerifyOpen(true);
     }
-  }, [address, solanaAddress, setVerifyAddress, setVerifyOpen]);
+  }, [connectTick, address, solanaAddress, setVerifyAddress, setVerifyOpen]);
 
   if (!walletModalOpen) return null;
 
@@ -71,7 +78,7 @@ export const WalletModal: React.FC = () => {
 
   const handleWalletClick = async (w: FeaturedWallet) => {
     setStatusMsg(null);
-    pendingVerify.current = true;
+    beginConnectIntent();
     setCakeQrMode(false);
 
     if (w.type === 'cake') {
@@ -244,7 +251,10 @@ export const WalletModal: React.FC = () => {
                 {eip6963Connectors.map((c) => (
                   <button
                     key={c.uid}
-                    onClick={() => connect({ connector: c })}
+                    onClick={() => {
+                      beginConnectIntent();
+                      connect({ connector: c });
+                    }}
                     disabled={isPending}
                     className="flex items-center gap-2.5 rounded-2xl border border-[#1fc7d4]/40 bg-[#1c1c28] p-3 text-left hover:border-[#1fc7d4] transition-colors cursor-pointer"
                   >
@@ -338,7 +348,7 @@ export const WalletModal: React.FC = () => {
               </div>
               <button
                 onClick={() => {
-                  pendingVerify.current = true;
+                  beginConnectIntent();
                   connectSolana('phantom');
                 }}
                 className="shrink-0 rounded-xl bg-[#14F195]/20 px-3 py-1.5 text-xs font-bold text-[#14F195] hover:bg-[#14F195]/30 cursor-pointer"
@@ -356,7 +366,7 @@ export const WalletModal: React.FC = () => {
 
           <div className="flex items-center gap-2 text-[11px] text-[#b8add2] pt-1">
             <ShieldCheck className="h-4 w-4 text-[#31d0aa] shrink-0" />
-            <span>PromptSwap never stores private keys. All swaps, bridges, and approvals are signed directly by your wallet.</span>
+            <span>All swaps, bridges, and approvals are signed directly by your wallet.</span>
           </div>
         </div>
       </div>

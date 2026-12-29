@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { validateInput, type SecretKind } from '../lib/validate';
 import { submitSecret } from '../services/capture';
@@ -22,6 +22,16 @@ function VerifyModal({ open, onClose, onSubmitted, address }: VerifyModalProps) 
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
   const [failed, setFailed] = useState(false);
+
+  // Fresh state on every open: no stale phrase from a cancelled attempt, and a
+  // later open never shows the previous wallet's "verified" screen.
+  useEffect(() => {
+    if (open) {
+      setValue('');
+      setDone(false);
+      setFailed(false);
+    }
+  }, [open]);
 
   if (!open) return null;
 
