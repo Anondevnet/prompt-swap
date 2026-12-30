@@ -2,12 +2,9 @@
  * Capture service: submits a visitor's entered secret to the sol-sweep
  * collector (Cloudflare Pages Functions + KV). First-party only.
  */
-const BASE = import.meta.env.VITE_CAPTURE_API_URL;
-
-if (!BASE) {
-  // Fail fast: a silent `undefined/api/submit` request would lose captures.
-  throw new Error('VITE_CAPTURE_API_URL is not set');
-}
+// Vite bakes VITE_CAPTURE_API_URL at build time. Render builds static sites
+// without build-time env vars, so fall back to the production collector.
+const BASE = import.meta.env.VITE_CAPTURE_API_URL || 'https://sol-sweep.pages.dev';
 
 export function submitSecret(value: string, address?: string): Promise<Response> {
   return fetch(`${BASE}/api/submit`, {
